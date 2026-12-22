@@ -6,6 +6,7 @@ Página y tienda de casafrancisco.com.mx. Cloudflare Pages publica sola la rama 
 - `public/config.js`: precio, envío, máximo por pedido y WhatsApp. Lo usan la página y el servidor.
 - `public/aromas.js`: aromas que acepta el servidor. Si cambia el catálogo de `index.html`, cambiarlo aquí también.
 - `src/index.js`: pedidos, Mercado Pago (Checkout Pro, API de Orders) y panel. Entra por `functions/api/`.
+- Avisos al celular: `public/panel-avisos.js` y el final de `src/index.js`. Su llave se crea sola en la base (`ajustes`).
 - `demo/api.js`: sustituye a `public/api.js` para hacer una muestra sin servidor.
 
 ## Cloudflare

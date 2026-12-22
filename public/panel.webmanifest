@@ -1,0 +1,1 @@
+{ "name": "Pedidos Francisco", "short_name": "Pedidos", "start_url": "/panel", "scope": "/panel", "display": "standalone", "background_color": "#ffffff", "theme_color": "#232a3a", "icons": [{ "src": "/img/icono.png", "sizes": "180x180", "type": "image/png" }] }

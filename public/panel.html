@@ -2,47 +2,48 @@
 <html lang="es-MX">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Panel Francisco</title>
+<meta name="apple-mobile-web-app-title" content="Pedidos">
+<title>Pedidos Francisco</title>
 <link rel="icon" href="img/icono.png">
+<link rel="apple-touch-icon" href="img/icono.png">
+<link rel="manifest" href="panel.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Unbounded:wght@200;300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="panel.css">
-<style>
-  .pedido { border: 1px solid var(--tinta); padding: 16px; margin: 0 0 14px; }
-  .pedido header { display: flex; justify-content: space-between; gap: 12px; font-weight: 500; font-size: 19px; }
-  .pedido p { margin: 6px 0; overflow-wrap: anywhere; }
-  .pedido .acciones { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 12px; }
-  .pedido .acciones > * { min-height: 44px; padding: 0 14px; border: 1px solid var(--tinta); font-size: 16px; display: inline-flex; align-items: center; text-decoration: none; }
-  .pedido .principal { background: var(--tinta); color: var(--marfil); }
-  .cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
-  .cifras b { display: block; font-weight: 300; font-size: 32px; line-height: 1.15; }
-  .hoja .segmentos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tacha { display: flex; gap: 14px; align-items: center; min-height: 48px; margin: 0; border-bottom: 1px solid var(--linea); }
-  .tacha input { width: 22px; height: 22px; min-height: 0; flex: none; appearance: auto; -webkit-appearance: auto; accent-color: var(--tinta); }
-  .fila-botones { display: flex; gap: 20px; flex-wrap: wrap; }
-</style>
 </head>
 <body>
-<main class="hoja">
-  <h1>Panel</h1>
-  <form id="entrar">
-    <label for="clave">Clave</label>
+<main>
+  <form id="entrar" hidden>
+    <h1>Inicia sesión</h1>
+    <input type="text" autocomplete="username" value="casafrancisco" hidden>
+    <label for="clave">Clave del panel</label>
     <input id="clave" type="password" autocomplete="current-password" required>
     <button class="boton">Entrar</button>
   </form>
   <p class="error" id="error" role="alert"></p>
   <div id="panel" hidden>
-    <div class="segmentos" role="group" aria-label="Sección">
+    <nav aria-label="Secciones">
       <button type="button" data-seccion="pedidos" aria-pressed="true">Pedidos</button>
-      <button type="button" data-seccion="aromas" aria-pressed="false">Disponibles</button>
-    </div>
-    <section id="pedidos"></section>
+      <button type="button" data-seccion="ventas" aria-pressed="false">Ventas</button>
+      <button type="button" data-seccion="aromas" aria-pressed="false">Aromas</button>
+    </nav>
+    <section id="pedidos">
+      <div id="avisos" class="aviso" hidden></div>
+      <div class="filtros" id="filtros" role="group" aria-label="Qué pedidos ver"></div>
+      <div id="lista"></div>
+    </section>
+    <section id="ventas" hidden>
+      <div class="filtros" id="periodos" role="group" aria-label="Periodo"></div>
+      <div id="resumen"></div>
+    </section>
     <section id="aromas" hidden>
       <p>Marca los aromas que tienes. Los que quites salen como agotados en la tienda.</p>
-      <div class="fila-botones"><button type="button" class="enlace" id="todos">Marcar todos</button><button type="button" class="enlace" id="ninguno">Quitar todos</button></div>
+      <div class="fila"><button type="button" class="enlace" id="todos">Marcar todos</button><button type="button" class="enlace" id="ninguno">Quitar todos</button></div>
       <div id="tachas"></div>
-      <button type="button" class="boton" id="guardar">Guardar disponibles</button>
+      <button type="button" class="boton fijo" id="guardar">Guardar disponibles</button>
     </section>
+    <button type="button" class="enlace" id="salir">Cerrar sesión</button>
   </div>
 </main>
 <script type="module" src="panel.js"></script>

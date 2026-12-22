@@ -38,12 +38,21 @@ const TABLAS = [
     mp_pago TEXT
   )`,
   "CREATE TABLE IF NOT EXISTS agotados (numero INTEGER PRIMARY KEY)",
+  "CREATE TABLE IF NOT EXISTS ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS avisos (destino TEXT PRIMARY KEY)",
 ];
+// Columnas que llegaron después de crear la tabla.
+const COLUMNAS = ["guia TEXT NOT NULL DEFAULT ''", "enviado TEXT"];
 let baseLista = false;
 
 async function prepararBase(db) {
   if (baseLista) return;
   await db.batch(TABLAS.map((t) => db.prepare(t)));
+  const { results } = await db.prepare("SELECT name FROM pragma_table_info('pedidos')").all();
+  const hay = new Set(results.map((c) => c.name));
+  for (const c of COLUMNAS) if (!hay.has(c.split(" ")[0])) {
+    try { await db.prepare(`ALTER TABLE pedidos ADD COLUMN ${c}`).run(); } catch (e) { if (!/duplicate column/i.test(e.message)) throw e; }
+  }
   baseLista = true;
 }
 
@@ -68,7 +77,12 @@ async function ruta(req, env, url) {
   if (a === "pedidos" && b && c === "pagar" && m === "POST") return json({ url: await linkDePago(await buscar(env, b), env, url.origin) });
   if (a === "mercadopago" && m === "POST") return avisoMercadoPago(req, env, url);
   if (a === "panel") {
+    if (b === "entrar" && m === "POST") return entrar(await cuerpo(req), env);
+    if (b === "salir" && m === "POST") return conSesion(json({ ok: true }), "", 0);
     await exigirClave(req, env);
+    if (b === "avisos" && m === "GET") return json({ llave: (await llaveAvisos(env)).publica });
+    if (b === "avisos" && m === "POST") return json(await activarAvisos(env, await cuerpo(req)));
+    if (b === "aviso" && m === "GET") return json(JSON.parse(await ajuste(env, "aviso") ?? "{}"));
     if (b === "pedidos" && !c && m === "GET") return json(await listar(env));
     if (b === "pedidos" && c && m === "POST") return json(await cambiarEstado(env, Number(c), await cuerpo(req)));
     if (b === "agotados" && m === "POST") return json(await guardarAgotados(env, await cuerpo(req)));
@@ -151,6 +165,8 @@ async function crearPedido(d, env, origen) {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).bind(token, new Date().toISOString(), nombre, telefono, d.entrega, direccion, domicilio && JSON.stringify(domicilio), envio, JSON.stringify(items), total, d.pago, correo).run();
 
+  if (d.pago === "deposito") await avisar(env, "Pedido por depósito", `${piezas} ${piezas === 1 ? "frasco" : "frascos"}, $${total.toLocaleString("es-MX")}. Falta su comprobante.`);
+
   let ir = null;
   if (d.pago === "mercadopago") {
     // Si Mercado Pago no responde, el pedido ya existe y el ticket ofrece "Pagar ahora".
@@ -168,9 +184,9 @@ async function buscar(env, token) {
 const folio = (p) => `F-${1000 + p.id}`;
 
 function publico(p, env) {
-  const { token, creado, nombre, telefono, entrega, direccion, envio, total, pago, estado, pagado } = p;
+  const { token, creado, nombre, telefono, entrega, direccion, envio, total, pago, estado, pagado, guia } = p;
   return {
-    folio: folio(p), token, creado, nombre, telefono, entrega, direccion, envio, total, pago, estado, pagado,
+    folio: folio(p), token, creado, nombre, telefono, entrega, direccion, envio, total, pago, estado, pagado, guia,
     items: JSON.parse(p.items),
     deposito: pago === "deposito" && estado === "pendiente" ? datosDeposito(env) : null,
   };
@@ -225,9 +241,13 @@ async function linkDePago(p, env, origen) {
 async function aplicarOrden(env, p, orden) {
   if (orden.status === "processed" && (orden.currency ?? "MXN") === "MXN" && Number(orden.total_amount) >= p.total) {
     // Un pago aprobado gana aunque el pedido se haya cancelado: el dinero ya entró y hay que verlo.
-    await env.DB.prepare(
+    const r = await env.DB.prepare(
       "UPDATE pedidos SET estado = 'pagado', pagado = ?, mp_pago = ? WHERE id = ? AND estado IN ('pendiente', 'cancelado')",
     ).bind(new Date().toISOString(), orden.id, p.id).run();
+    if (r.meta.changes) {
+      const piezas = JSON.parse(p.items).reduce((s, i) => s + i.c, 0);
+      await avisar(env, `Te pagaron ${folio(p)}`, `${piezas} ${piezas === 1 ? "frasco" : "frascos"}, $${p.total.toLocaleString("es-MX")}. Falta enviarlo.`);
+    }
   } else if (["refunded", "charged_back"].includes(orden.status)) {
     await env.DB.prepare("UPDATE pedidos SET estado = 'reembolsado' WHERE id = ? AND mp_pago = ?").bind(p.id, orden.id).run();
   }
@@ -258,9 +278,13 @@ async function firmaValida(req, env, id) {
   if (!partes.ts || !partes.v1) return false;
   const reqId = req.headers.get("x-request-id");
   const texto = `id:${id.toLowerCase()};${reqId ? `request-id:${reqId};` : ""}ts:${partes.ts};`;
-  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.MP_WEBHOOK_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return iguales(await hmac(env.MP_WEBHOOK_SECRET, texto), partes.v1);
+}
+
+async function hmac(secreto, texto) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(secreto), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const h = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(texto));
-  return iguales([...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join(""), partes.v1);
+  return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
 function iguales(a, b) {
@@ -272,21 +296,59 @@ function iguales(a, b) {
 
 // ---------- Panel ----------
 
+const DIAS_SESION = 60;
+const claveBuena = (env, dada) => Boolean(env.PANEL_CLAVE) && env.PANEL_CLAVE.length >= 16 && iguales(String(dada ?? ""), env.PANEL_CLAVE);
+const firmaSesion = (env, vence) => hmac(env.PANEL_CLAVE, `sesion:${vence}`);
+
+function conSesion(r, valor, segundos) {
+  r.headers.append("set-cookie", `sesion=${valor}; Path=/api/panel; Max-Age=${segundos}; HttpOnly; Secure; SameSite=Strict`);
+  return r;
+}
+
+async function entrar({ clave }, env) {
+  if (!claveBuena(env, clave)) throw new Falla("Clave incorrecta", 401);
+  const vence = Date.now() + DIAS_SESION * 864e5;
+  return conSesion(json({ ok: true }), `${vence}.${await firmaSesion(env, vence)}`, DIAS_SESION * 86400);
+}
+
+// La sesión se firma con PANEL_CLAVE: cambiar la clave cierra todas las sesiones.
 async function exigirClave(req, env) {
-  const dada = (req.headers.get("authorization") ?? "").replace(/^Bearer /, "");
-  if (!env.PANEL_CLAVE || env.PANEL_CLAVE.length < 16 || !iguales(dada, env.PANEL_CLAVE)) throw new Falla("Clave incorrecta", 401);
+  if (claveBuena(env, (req.headers.get("authorization") ?? "").replace(/^Bearer /, ""))) return;
+  const [, vence, firma] = /(?:^|;\s*)sesion=(\d+)\.([0-9a-f]{64})/.exec(req.headers.get("cookie") ?? "") ?? [];
+  if (!vence || !claveBuena(env, env.PANEL_CLAVE) || Number(vence) < Date.now() || !iguales(firma, await firmaSesion(env, vence))) throw new Falla("Inicia sesión para continuar", 401);
 }
 
 async function listar(env) {
   const { results } = await env.DB.prepare("SELECT * FROM pedidos ORDER BY id DESC LIMIT 300").all();
-  return { pedidos: results.map((p) => ({ id: p.id, ...publico(p, env), correo: p.correo, domicilio: JSON.parse(p.domicilio) })), agotados: await agotados(env) };
+  return { pedidos: results.map((p) => ({ id: p.id, ...publico(p, env), correo: p.correo, domicilio: JSON.parse(p.domicilio) })), agotados: await agotados(env), ventas: await ventas(env) };
 }
 
-async function cambiarEstado(env, id, { estado }) {
+// Solo cuenta lo pagado, por la fecha en que se pagó, con el día del centro de México (UTC-6).
+async function ventas(env) {
+  const { results } = await env.DB.prepare(
+    "SELECT COALESCE(pagado, creado) AS fecha, total, envio, items FROM pedidos WHERE estado IN ('pagado', 'enviado', 'entregado')",
+  ).all();
+  const dia = (ms) => new Date(ms - 6 * 36e5).toISOString().slice(0, 10);
+  const hoy = dia(Date.now()), hace6 = dia(Date.now() - 6 * 864e5);
+  const dentro = { hoy: (d) => d === hoy, semana: (d) => d >= hace6, mes: (d) => d.slice(0, 7) === hoy.slice(0, 7), todo: () => true };
+  return Object.fromEntries(Object.entries(dentro).map(([k, va]) => {
+    const r = { pedidos: 0, frascos: 0, dinero: 0, envios: 0 }, porAroma = new Map();
+    for (const p of results) {
+      if (!va(dia(Date.parse(p.fecha)))) continue;
+      r.pedidos++; r.dinero += p.total; r.envios += p.envio;
+      for (const i of JSON.parse(p.items)) { r.frascos += i.c; porAroma.set(i.n, (porAroma.get(i.n) ?? 0) + i.c); }
+    }
+    r.aromas = [...porAroma].sort((x, y) => y[1] - x[1] || x[0] - y[0]).slice(0, 10).map(([n, c]) => ({ n, c, nombre: POR_NUMERO.get(n)?.nombre ?? "" }));
+    return [k, r];
+  }));
+}
+
+async function cambiarEstado(env, id, { estado, guia }) {
   if (!ESTADOS.includes(estado)) throw new Falla("Estado inválido");
   const r = await env.DB.prepare(
-    "UPDATE pedidos SET estado = ?1, pagado = CASE WHEN ?1 = 'pagado' THEN COALESCE(pagado, ?2) ELSE pagado END WHERE id = ?3",
-  ).bind(estado, new Date().toISOString(), id).run();
+    `UPDATE pedidos SET estado = ?1, pagado = CASE WHEN ?1 = 'pagado' THEN COALESCE(pagado, ?2) ELSE pagado END,
+       enviado = CASE WHEN ?1 = 'enviado' THEN COALESCE(enviado, ?2) ELSE enviado END, guia = COALESCE(?4, guia) WHERE id = ?3`,
+  ).bind(estado, new Date().toISOString(), id, guia == null ? null : limpio(guia, 60)).run();
   if (!r.meta.changes) throw new Falla("No encontramos ese pedido", 404);
   return { ok: true };
 }
@@ -299,4 +361,49 @@ async function guardarAgotados(env, { numeros }) {
     env.DB.prepare("INSERT INTO agotados (numero) SELECT value FROM json_each(?)").bind(JSON.stringify(validos)),
   ]);
   return { agotados: validos };
+}
+
+// ---------- Avisos al celular (Web Push, sin servicios de terceros) ----------
+
+const b64 = (x) => btoa(String.fromCharCode(...new Uint8Array(x))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64Texto = (x) => b64(new TextEncoder().encode(JSON.stringify(x)));
+const ajuste = (env, clave) => env.DB.prepare("SELECT valor FROM ajustes WHERE clave = ?").bind(clave).first("valor");
+// Solo los servicios de avisos de Apple, Google, Mozilla y Microsoft.
+const SERVICIOS = /^https:\/\/([a-z0-9-]+\.)*(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//;
+
+// La llave que identifica a la tienda se crea sola la primera vez y vive en la base.
+async function llaveAvisos(env) {
+  let valor = await ajuste(env, "llave_avisos");
+  if (!valor) {
+    const par = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const nueva = { publica: b64(await crypto.subtle.exportKey("raw", par.publicKey)), privada: await crypto.subtle.exportKey("jwk", par.privateKey) };
+    await env.DB.prepare("INSERT OR IGNORE INTO ajustes (clave, valor) VALUES ('llave_avisos', ?)").bind(JSON.stringify(nueva)).run();
+    valor = await ajuste(env, "llave_avisos");
+  }
+  return JSON.parse(valor);
+}
+
+async function activarAvisos(env, { destino }) {
+  if (typeof destino !== "string" || destino.length > 1000 || !SERVICIOS.test(destino)) throw new Falla("Este navegador no permite avisos");
+  await env.DB.prepare("INSERT OR IGNORE INTO avisos (destino) VALUES (?)").bind(destino).run();
+  await avisar(env, "Avisos activados", "Aquí te avisamos cuando te paguen un pedido.");
+  return { ok: true };
+}
+
+// El aviso viaja vacío: el teléfono pide el texto al panel con su sesión. Si algo falla, el pedido sigue.
+async function avisar(env, titulo, texto) {
+  try {
+    const { results } = await env.DB.prepare("SELECT destino FROM avisos").all();
+    if (!results.length) return;
+    await env.DB.prepare("INSERT OR REPLACE INTO ajustes (clave, valor) VALUES ('aviso', ?)").bind(JSON.stringify({ titulo, texto })).run();
+    const { publica, privada } = await llaveAvisos(env);
+    const k = await crypto.subtle.importKey("jwk", privada, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+    await Promise.all(results.map(async ({ destino }) => {
+      const base = `${b64Texto({ typ: "JWT", alg: "ES256" })}.${b64Texto({ aud: new URL(destino).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: "https://casafrancisco.com.mx" })}`;
+      const firma = b64(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k, new TextEncoder().encode(base)));
+      const r = await fetch(destino, { method: "POST", headers: { authorization: `vapid t=${base}.${firma}, k=${publica}`, ttl: "86400", urgency: "high" }, signal: AbortSignal.timeout(5000) });
+      if (r.status === 404 || r.status === 410) await env.DB.prepare("DELETE FROM avisos WHERE destino = ?").bind(destino).run();
+      else if (!r.ok) console.error(`Aviso ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    }));
+  } catch (e) { console.error(e); }
 }

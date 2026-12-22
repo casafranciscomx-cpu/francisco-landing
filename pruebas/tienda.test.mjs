@@ -110,3 +110,33 @@ test("rechaza carritos y datos inválidos, y aromas agotados", async () => {
   await pedir("panel/agotados", { numeros: [] }, panel);
   assert.equal((await pedir("pedidos/abc")).status, 404);
 });
+
+test("panel: sesión, envío con guía, ventas y avisos", async () => {
+  assert.equal((await pedir("panel/entrar", { clave: "otra-clave-equivocada" })).status, 401);
+  const r = await fetch(`${base}/api/panel/entrar`, { method: "POST", body: JSON.stringify({ clave: CLAVE }) });
+  const galleta = r.headers.get("set-cookie");
+  assert.match(galleta, /HttpOnly; Secure; SameSite=Strict/);
+  const sesion = { cookie: galleta.split(";")[0] };
+  const falsa = sesion.cookie.replace(/=\d/, "=9");
+  assert.equal((await pedir("panel/pedidos", undefined, { cookie: falsa })).status, 401);
+  assert.equal((await pedir("panel/pedidos", undefined, { cookie: "sesion=99999999999999.abc" })).status, 401);
+
+  const antes = (await pedir("panel/pedidos", undefined, sesion)).d.ventas;
+  const { d } = await pedir("pedidos", pedido({ items: [{ n: 7, c: 9 }] }));
+  assert.deepEqual((await pedir("panel/pedidos", undefined, sesion)).d.ventas, antes);
+  creadas.at(-1).status = "processed"; await avisar(creadas.at(-1).id);
+  const { pedidos, ventas } = (await pedir("panel/pedidos", undefined, sesion)).d;
+  for (const k of ["hoy", "semana", "mes", "todo"]) {
+    assert.equal(ventas[k].dinero - antes[k].dinero, 9 * 299); assert.equal(ventas[k].frascos - antes[k].frascos, 9); assert.equal(ventas[k].pedidos - antes[k].pedidos, 1);
+    assert.deepEqual(ventas[k].aromas[0].n, 7);
+  }
+  await pedir(`panel/pedidos/${pedidos[0].id}`, { estado: "enviado", guia: " ABC 123 " }, sesion);
+  const t = (await pedir(`pedidos/${d.token}`)).d;
+  assert.equal(t.estado, "enviado"); assert.equal(t.guia, "ABC 123");
+
+  assert.equal((await pedir("panel/avisos")).status, 401);
+  const { llave } = (await pedir("panel/avisos", undefined, sesion)).d;
+  assert.equal(Buffer.from(llave, "base64url").length, 65);
+  assert.equal((await pedir("panel/avisos", undefined, sesion)).d.llave, llave);
+  for (const destino of ["http://127.0.0.1:8798/x", "https://push.apple.com.malo.mx/x", "https://malo.mx/push.apple.com/"]) assert.equal((await pedir("panel/avisos", { destino }, sesion)).status, 400);
+});
