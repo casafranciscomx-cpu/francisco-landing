@@ -123,7 +123,7 @@ footer>svg{width:min(100%,900px);aspect-ratio:1235/480;height:auto;margin:8vh au
 footer small{display:block;border-top:1px solid #14171f30;padding-top:20px;font-size:14px;color:var(--soft)}
 @media(max-width:700px){footer .f{grid-template-columns:repeat(2,minmax(0,1fr))}footer .f .s{font:inherit;cursor:pointer;grid-column:1/-1}}
 </style>
-<footer id="contacto" data-tono="oscuro"><div class="f"><div><p>Navegación</p><a href="#inicio">Inicio</a><a href="#casa">La casa</a><a href="#productos">Productos</a><a href="#catalogo">Catálogo</a></div><div><p>Pedidos</p><span>Elige tus aromas, arma tu nota y mándala por mensaje.</span></div><button class="b s" data-nota>Ver tu nota</button></div>
+<footer id="contacto" data-tono="oscuro"><div class="f"><div><p>Navegación</p><a href="#inicio">Inicio</a><a href="#casa">La casa</a><a href="#productos">Productos</a><a href="#catalogo">Catálogo</a></div><div><p>Pedidos</p><span>Elige tus aromas, arma tu nota y págala en línea. Enviamos a todo México.</span></div><button class="b s" data-nota>Ver tu nota</button></div>
 <svg class="firma" aria-hidden="true"><use href="#f"/></svg><small>Casa Francisco, 2026. Aromas inspirados en las fragancias que se mencionan. Sus nombres y marcas son de sus respectivos dueños, sin relación con Casa Francisco.</small></footer>
 
 <style>
@@ -140,21 +140,48 @@ footer small{display:block;border-top:1px solid #14171f30;padding-top:20px;font-
 .cu{display:flex;align-items:center;gap:2px;margin-left:-10px}.cu button{all:unset;cursor:pointer;width:44px;height:40px;text-align:center;font:200 18px/40px Unbounded,sans-serif}.cu button:focus-visible{outline:2px solid var(--ink)}
 .tot{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 4px;font:200 30px Unbounded,sans-serif;letter-spacing:-.05em}.tot span{font:400 16px "Hanken Grotesk",sans-serif;letter-spacing:0}
 #papel fieldset{border:0;margin:22px 0 0;padding:0}#papel legend,#papel .lb{font-weight:500;padding:0;margin-bottom:8px;display:block}
-.pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pg label{cursor:pointer;position:relative}.pg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.pg label{cursor:pointer;position:relative}.pg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
 .pg span{display:grid;place-items:center;text-align:center;min-height:50px;border:1px solid #14171f55;font-size:15px;transition:.2s}.pg :checked+span{background:var(--steel);border-color:var(--steel);color:#fff}.pg :focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
-#nom{width:100%;height:50px;border:1px solid #14171f55;border-radius:0;padding:0 14px;font:inherit;background:#fff;color:inherit}
 #envia{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:56px;display:grid;place-items:center;background:var(--steel);color:#fff;margin-top:20px;font-weight:500}#envia:hover{background:#0b0e15}#envia:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 #avisa{margin-top:12px;font-size:15px;color:var(--soft)}#avisa a{color:var(--ink);text-decoration:underline}
+#papel .cam{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;margin-top:20px}#papel .cam>div{grid-column:1/-1}#papel .cam>.mitad{grid-column:auto}
+#papel .cam :is(input,select){width:100%;height:50px;border:1px solid #14171f55;border-radius:0;padding:0 14px;font:inherit;background:#fff;color:inherit}#papel .cam :is(input,select):focus-visible{outline:2px solid var(--ink);outline-offset:2px}#papel .cam [hidden]{display:none}
+.lin{display:flex;justify-content:space-between;gap:16px;padding:6px 0;font-size:16px}.lin:first-of-type{padding-top:18px}.lin span:last-child{text-align:right}
+#error,#errorpago{margin-top:14px;font-weight:500}#error:empty,#errorpago:empty{display:none}#envia:disabled{opacity:.6;cursor:default}
+#papel details{margin-top:14px;font-size:14px;color:var(--soft)}#papel summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}#papel details p{margin-bottom:8px}
+#boleta .est{font:300 24px/1.2 Unbounded,sans-serif;letter-spacing:-.04em;margin-top:18px}#boleta .sub{color:var(--soft);margin-top:6px}
+#boleta dl{margin:18px 0 0;border-top:1px dashed #14171f66;padding-top:10px}#boleta dl div{display:flex;justify-content:space-between;gap:18px;padding:5px 0}#boleta dt{color:var(--soft);white-space:nowrap}#boleta dd{margin:0;text-align:right;overflow-wrap:anywhere}
+#boleta .det{border-top:1px dashed #14171f66;margin-top:12px;padding-top:8px}
+#boleta .acc{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:52px;display:grid;place-items:center;margin-top:12px;border:1px solid var(--ink);font-weight:500;text-align:center}#boleta .acc.p{background:var(--steel);border-color:var(--steel);color:#fff}#boleta .acc:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#boleta .dep{border:1px solid var(--ink);padding:16px;margin-top:18px}#boleta .dep p{display:flex;justify-content:space-between;gap:12px;padding:6px 0;overflow-wrap:anywhere}#boleta .dep button{all:unset;cursor:pointer;text-decoration:underline;min-height:32px}
+.r.ago{opacity:.45}.r.ago .mas{visibility:hidden}
+@media print{body>*:not(#nota){display:none!important}#nota{position:static;width:100%;background:none}#nota .c,#boleta .acc,#boleta .dep button{display:none!important}}
 #vacia{padding:26px 0 8px}#vacia button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:5px;min-height:44px;margin-top:8px}
 </style>
 <dialog id="nota" aria-label="Tu nota"><button class="c">Cerrar</button><div class="sale"><div id="papel"><svg class="firma" aria-hidden="true"><use href="#f"/></svg>
-<h2>Tu nota <span id="fecha"></span></h2><div id="vacia"><p>Todavía no agregas ningún aroma.</p><button>Ver los aromas</button></div>
-<div id="llena"><ul id="items"></ul><p class="tot"><span id="pz"></span><b id="total" style="font-weight:200"></b></p>
+<h2><b id="tit" style="font-weight:200">Tu nota</b> <span id="fecha"></span></h2><div id="vacia"><p>Todavía no agregas ningún aroma.</p><button type="button" id="veraromas">Ver los aromas</button><br><button type="button" id="ultimo" hidden>Ver mi último ticket</button></div>
+<form id="llena" novalidate><ul id="items"></ul>
+<p class="lin"><span id="pz"></span><span id="sub"></span></p><p class="lin"><span>Envío a todo México</span><span id="env"></span></p>
+<p class="tot"><span>Total</span><b id="total" style="font-weight:200"></b></p><p id="falta" style="font-size:15px;color:var(--soft)"></p>
+<div class="cam">
+<div><label class="lb" for="nom">Tu nombre completo</label><input id="nom" autocomplete="name" maxlength="80"></div>
+<div><label class="lb" for="tel">WhatsApp</label><input id="tel" type="tel" autocomplete="tel" placeholder="10 dígitos"></div>
+<div><label class="lb" for="calle">Calle y número</label><input id="calle" autocomplete="address-line1" maxlength="110"></div>
+<div class="mitad"><label class="lb" for="colonia">Colonia</label><input id="colonia" autocomplete="address-line2" maxlength="80"></div>
+<div class="mitad"><label class="lb" for="cp">Código postal</label><input id="cp" inputmode="numeric" autocomplete="postal-code" maxlength="5"></div>
+<div class="mitad"><label class="lb" for="ciudad">Ciudad</label><input id="ciudad" autocomplete="address-level2" maxlength="80"></div>
+<div class="mitad"><label class="lb" for="estado">Estado</label><select id="estado" autocomplete="address-level1"><option value="">Elige</option></select></div>
+</div>
 <fieldset><legend>Método de pago</legend><div class="pg" id="pagos"></div></fieldset>
-<label class="lb" for="nom" style="margin-top:20px">Tu nombre</label><input id="nom" autocomplete="name">
-<button id="envia"></button><p id="avisa" role="status"></p></div></div></div></dialog>
+<div class="cam"><div id="cajacorreo"><label class="lb" for="correo">Correo para tu comprobante</label><input id="correo" type="email" autocomplete="email" maxlength="128"></div></div>
+<p id="error" role="alert"></p><button id="envia"></button><p id="avisa"></p>
+<details><summary>Aviso de privacidad</summary><p>Casa Francisco usa tu nombre, WhatsApp, dirección y, si pagas en línea, tu correo, únicamente para preparar, cobrar y entregar tu pedido, y para resolver dudas sobre él. No los vendemos ni los usamos para publicidad.</p><p>Para entregarte, le pasamos tu nombre, teléfono y dirección a la paquetería. Si pagas en línea, le pasamos tu correo a Mercado Pago para procesar el pago. Los datos de tu tarjeta los captura directamente Mercado Pago. Nosotros nunca los vemos ni los guardamos.</p><p>Puedes pedir consultar, corregir o borrar tus datos en cualquier momento por el mismo WhatsApp donde te atendimos.</p></details></form>
+<div id="boleta" aria-live="polite" hidden></div></div></div></dialog>
 
-<script>{
+<script type="module">
+import { api, puedeImprimir } from "./api.js";
+import { CONFIG, ESTADOS_MX, enUnaLinea } from "./config.js";
+{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,vid=$('#vid'),cab=$('#cab'),tonos=$$('[data-tono]'),menu=$('#menu');
 /* menú y enlaces */
@@ -303,12 +330,12 @@ const lim=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').rep
 let tab='m',fam='',todo=false,sel=null;const tabs=$('#tabs'),fams=$('#fam'),busca=$('#busca'),lista=$('#lista'),mas=$('#mas');
 tabs.innerHTML=[['m','Mujer'],['u','Unisex'],['h','Hombre'],['','Todos']].map(([k,t])=>`<button data-k="${k}">${t}</button>`).join('');
 fams.innerHTML=['',...FAM].map(k=>`<button data-k="${k}">${k||'Todas las familias'}</button>`).join('');
-function elige(x){sel=x;$$('#foto img').forEach(i=>i.classList.toggle('on',i.dataset.f===x.s));$('#num').textContent='Nº '+x.n;const d=$('#dat h3').parentNode;d.children[0].textContent=x.o.replaceAll(' · ',', ');d.children[1].textContent='Inspirado en '+x.p;d.children[2].textContent=NOM[x.s]+', '+x.f.toLowerCase()+'. 35 ml, $299';$('#agrega').textContent='Agregar el Nº '+x.n+' a tu nota';
+function elige(x){sel=x;$$('#foto img').forEach(i=>i.classList.toggle('on',i.dataset.f===x.s));$('#num').textContent='Nº '+x.n;const d=$('#dat h3').parentNode;d.children[0].textContent=x.o.replaceAll(' · ',', ');d.children[1].textContent='Inspirado en '+x.p;d.children[2].textContent=NOM[x.s]+', '+x.f.toLowerCase()+'. 35 ml, $299';$('#agrega').textContent=agotado(x.n)?'Agotado por ahora':'Agregar el Nº '+x.n+' a tu nota';$('#agrega').disabled=agotado(x.n);
   lista.querySelectorAll('.x').forEach(b=>b.dataset.n===x.n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
 function lista_(){
   const q=lim(busca.value.trim()).replace(/^(n[oº°]?\.?\s*)(?=\d)/,''),v=T.filter(x=>(!tab||x.s===tab)&&(!fam||x.f===fam)&&(!q||(/^\d+$/.test(q)?+x.n===+q||lim(x.p).includes(q):lim(x.p+' '+x.o+' '+x.f).includes(q)))).sort((a,b)=>a.n-b.n);
   tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===tab));fams.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===fam));
-  const m=todo?v:v.slice(0,TOPE);lista.innerHTML=m.map(x=>`<li class="r"><button class="x ${x.s}" data-n="${x.n}"><b>${x.n}</b><span>${x.p}<small style="display:block;font-weight:400">${x.o}</small></span><i>${x.f}</i></button><button class="mas" data-a="${x.n}" aria-label="Agregar el Nº ${x.n} a tu nota">+</button></li>`).join('');
+  const m=todo?v:v.slice(0,TOPE);lista.innerHTML=m.map(x=>`<li class="r${agotado(x.n)?' ago':''}"><button class="x ${x.s}" data-n="${x.n}"><b>${x.n}</b><span>${x.p}<small style="display:block;font-weight:400">${x.o}</small></span><i>${agotado(x.n)?'Agotado':x.f}</i></button><button class="mas" data-a="${x.n}" aria-label="Agregar el Nº ${x.n} a tu nota">+</button></li>`).join('');
   $('#cuenta').textContent=v.length?(v.length===1?'1 aroma':v.length+' aromas')+'. Número, inspirado en y notas':'No hay aromas con esa búsqueda. Prueba otra nota o quita los filtros.';
   mas.hidden=m.length===v.length;mas.textContent='Ver los '+v.length+' aromas';
   if(v.length)elige(v.includes(sel)?sel:v[0])}
@@ -317,29 +344,48 @@ fams.onclick=e=>{const b=e.target.closest('button');if(b){fam=b.dataset.k;todo=f
 busca.oninput=()=>{if(busca.value&&tab)tab='';todo=false;lista_()};mas.onclick=()=>{todo=true;lista_()};
 lista.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a){const x=T.find(x=>x.n===b.dataset.a);elige(x);return agrega(x,b)}elige(T.find(x=>x.n===b.dataset.n));if(innerWidth<=800)$('#foto').scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})};
 $$('[data-ir]').forEach(b=>b.onclick=()=>{tab=b.dataset.ir;fam='';busca.value='';todo=false;lista_();$('#catalogo').scrollIntoView({behavior:calm?'auto':'smooth'})});
-lista_();
 /* ---------- carrito y nota ----------
-   Datos de la tienda: llenar para activar pedidos y cobro.
-   WHATSAPP: con lada y sin signos, p. ej. 5215512345678.
-   PAGOS: nombre y, si existe, liga de cobro (Mercado Pago, Stripe...). */
-const WHATSAPP='',PRECIO=299,PAGOS=[['Tarjeta',''],['Transferencia',''],['Efectivo','']];
-const nota=$('#nota'),bolsa=$('#bolsa'),FR={m:'f-blanca.webp',u:'f-azul.webp',h:'f-negra.webp'},pesos=n=>'$'+n.toLocaleString('es-MX');
-let car={};try{const g=JSON.parse(localStorage.getItem('francisco-nota')||'{}');for(const k in g.car||{})if(T.some(x=>x.n===k)&&g.car[k]>0)car[k]=Math.min(99,g.car[k]|0);$('#nom').value=g.nom||''}catch(e){}
-$('#pagos').innerHTML=PAGOS.map(([t],i)=>`<label><input type="radio" name="pago" id="pago${i}" value="${i}"${i?'':' checked'}><span>${t}</span></label>`).join('');
+   Precio, envío y WhatsApp están en config.js. El servidor vuelve a calcular todo antes de cobrar. */
+let tienda={...CONFIG,pagos:{mercadopago:false,deposito:false},agotados:[]};
+const agotado=n=>tienda.agotados.includes(+n),TOPEP=CONFIG.maxPorPedido,PRECIO=CONFIG.precio;
+lista_();
+const nota=$('#nota'),bolsa=$('#bolsa'),FR={m:'f-blanca.webp',u:'f-azul.webp',h:'f-negra.webp'},pesos=n=>'$'+n.toLocaleString('es-MX'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CAMPOS=['nom','tel','calle','colonia','cp','ciudad','estado','correo'];
+$('#estado').append(...ESTADOS_MX.map(x=>new Option(x)));
+let car={};try{const g=JSON.parse(localStorage.getItem('francisco-nota')||'{}');for(const k in g.car||{})if(T.some(x=>x.n===k)&&g.car[k]>0)car[k]=Math.min(TOPEP,g.car[k]|0);for(const c of CAMPOS)$('#'+c).value=g[c]||''}catch(e){}
+let ticket=null;try{ticket=localStorage.getItem('francisco-ticket')}catch(e){}
+function pagos_(){const p=[tienda.pagos.mercadopago&&['mercadopago','Tarjeta o Mercado Pago'],tienda.pagos.deposito&&['deposito','Transferencia o depósito'],!tienda.pagos.mercadopago&&!tienda.pagos.deposito&&['whatsapp','Pedido por WhatsApp']].filter(Boolean),el=$('#pagos :checked')?.value,ya=p.some(x=>x[0]===el);
+  $('#pagos').innerHTML=p.map(([k,t],i)=>`<label><input type="radio" name="pago" id="pago-${k}" value="${k}"${(ya?k===el:!i)?' checked':''}><span>${t}</span></label>`).join('')}
+pagos_();
 $('#fecha').textContent=new Date().toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
-const pago=()=>PAGOS[+$('#pagos :checked').value],piezas=()=>Object.values(car).reduce((a,b)=>a+b,0);
+const D=tienda.entrega.domicilio,envio=()=>piezas()>=D.gratisDesde?0:D.costo,total=()=>piezas()*PRECIO+envio();
+const pago=()=>$('#pagos :checked')?.value,piezas=()=>Object.values(car).reduce((a,b)=>a+b,0);
 function nota_(nuevo){
   const t=piezas(),L=Object.keys(car).map(n=>T.find(x=>x.n===n));$('#n').textContent=t;$('#n').hidden=!t;bolsa.setAttribute('aria-label',t?'Tu nota, '+t+(t===1?' pieza':' piezas'):'Tu nota, vacía');
-  $('#vacia').hidden=!!t;$('#llena').hidden=!t;
-  $('#items').innerHTML=L.map(x=>`<li${x.n===nuevo?' class="nuevo"':''}><img src="${FR[x.s]}" alt=""><div><b>Nº ${x.n}</b><small>${NOM[x.s]}, inspirado en ${x.p}</small></div><span>${pesos(PRECIO*car[x.n])}</span><div class="cu"><button data-q="-1" data-n="${x.n}" aria-label="Quitar uno del Nº ${x.n}">−</button><span>${car[x.n]}</span><button data-q="1" data-n="${x.n}" aria-label="Agregar otro Nº ${x.n}">+</button></div></li>`).join('');
-  $('#pz').textContent=t+(t===1?' pieza':' piezas')+' de 35 ml';$('#total').textContent=pesos(t*PRECIO);boton();
-  try{localStorage.setItem('francisco-nota',JSON.stringify({car,nom:$('#nom').value}))}catch(e){}}
-function boton(){$('#envia').textContent=WHATSAPP?'Enviar pedido por WhatsApp':'Copiar mi nota';
-  $('#avisa').textContent='Envío no incluido. '+(pago()[1]?'Pagas en una liga segura.':'El pago y la entrega se acuerdan por mensaje.')}
-function texto(){return ['Hola, Casa Francisco. Este es mi pedido:',...Object.keys(car).map(n=>{const x=T.find(x=>x.n===n);return `${car[n]} x Nº ${n} (${NOM[x.s]}), ${pesos(PRECIO*car[n])}`}),'Total: '+pesos(piezas()*PRECIO),'Pago: '+pago()[0],$('#nom').value.trim()&&'Nombre: '+$('#nom').value.trim()].filter(Boolean).join('\n')}
+  const tk=!$('#boleta').hidden;$('#vacia').hidden=tk||!!t;$('#llena').hidden=tk||!t;
+  $('#items').innerHTML=L.map(x=>`<li${x.n===nuevo?' class="nuevo"':''}><img src="${FR[x.s]}" alt=""><div><b>Nº ${x.n}</b><small>${NOM[x.s]}, inspirado en ${x.p}</small></div><span>${pesos(PRECIO*car[x.n])}</span><div class="cu"><button type="button" data-q="-1" data-n="${x.n}" aria-label="Quitar uno del Nº ${x.n}">−</button><span>${car[x.n]}</span><button type="button" data-q="1" data-n="${x.n}" aria-label="Agregar otro Nº ${x.n}">+</button></div></li>`).join('');
+  $('#pz').textContent=t+(t===1?' pieza':' piezas')+' de 35 ml';$('#sub').textContent=pesos(t*PRECIO);$('#env').textContent=envio()?pesos(envio()):'Gratis';$('#total').textContent=pesos(total());
+  const f=D.gratisDesde-t;$('#falta').textContent=t&&f>0?`Agrega ${f} más y tu envío es gratis.`:'';boton();
+  try{localStorage.setItem('francisco-nota',JSON.stringify({car,...Object.fromEntries(CAMPOS.map(c=>[c,$('#'+c).value]))}))}catch(e){}}
+function boton(){const p=pago();$('#cajacorreo').hidden=p!=='mercadopago';
+  $('#envia').textContent=p==='mercadopago'?'Pagar '+pesos(total()):p==='deposito'?'Apartar y ver datos de depósito':'Enviar pedido por WhatsApp';
+  $('#avisa').textContent=p==='mercadopago'?'Pagas en la página segura de Mercado Pago y regresas aquí a tu ticket.':p==='deposito'?'Te damos los datos y nos mandas tu comprobante.':'Ahí mismo te confirmamos y te decimos cómo pagar.'}
+const v=c=>$('#'+c).value.trim(),domicilio=()=>Object.fromEntries(['calle','colonia','cp','ciudad','estado'].map(c=>[c,v(c)]));
+function falta(){
+  if(v('nom').length<3)return['nom','Escribe tu nombre.'];
+  if(!/^(52|521)?\d{10}$/.test(v('tel').replace(/\D/g,'')))return['tel','Escribe los 10 dígitos de tu WhatsApp.'];
+  if(v('calle').length<4)return['calle','Escribe tu calle y número.'];
+  if(v('colonia').length<2)return['colonia','Escribe tu colonia.'];
+  if(!/^\d{5}$/.test(v('cp')))return['cp','El código postal lleva 5 dígitos.'];
+  if(v('ciudad').length<2)return['ciudad','Escribe tu ciudad.'];
+  if(!v('estado'))return['estado','Elige tu estado.'];
+  if(pago()==='mercadopago'&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('correo')))return['correo','Escribe tu correo para el pago en línea.']}
+const wa=t=>`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`;
+function texto(){return['Hola, Casa Francisco. Este es mi pedido:',...Object.keys(car).map(n=>{const x=T.find(x=>x.n===n);return`${car[n]} x Nº ${n} (inspirado en ${x.p}), ${pesos(PRECIO*car[n])}`}),'Envío: '+(envio()?pesos(envio()):'Gratis'),'Total: '+pesos(total()),'',v('nom'),enUnaLinea(domicilio()),'Tel. '+v('tel')].join('\n')}
 /* el frasco vuela en arco hasta la bolsa */
 function agrega(x,desde){
-  car[x.n]=Math.min(99,(car[x.n]||0)+1);
+  if(agotado(x.n))return;if(piezas()>=TOPEP){abre();$('#error').textContent=`Máximo ${TOPEP} frascos por pedido.`;return}
+  car[x.n]=(car[x.n]||0)+1;
   const llega=()=>{nota_(x.n);if(calm)return;bolsa.querySelector('svg').animate([{transform:'none'},{transform:'translateY(5px) scale(1.12,.86)'},{transform:'translateY(-4px) scale(.95,1.08)'},{transform:'none'}],{duration:420,easing:'ease-out'});$('#n').animate([{scale:.3},{scale:1.35},{scale:1}],{duration:380,easing:'ease-out'})};
   if(calm)return llega();
   const a=desde.getBoundingClientRect(),z=bolsa.getBoundingClientRect(),al=desde.id==='agrega'?Math.min(420,$('#foto .v').clientHeight*.86):150,an=al*.322;
@@ -349,14 +395,43 @@ function agrega(x,desde){
   v.animate([{transform:`translateY(${y0}px)`},{transform:`translateY(${Math.max(20,Math.min(y0,y1+90)-40)}px)`,offset:.6,easing:'ease-in'},{transform:`translateY(${y1}px)`}],{duration:D,easing:'cubic-bezier(.2,.7,.4,1)',fill:'both'});
   i.animate([{transform:'none',opacity:1},{transform:'scale(.55) rotate(16deg)',opacity:1,offset:.6},{transform:'scale(.12) rotate(4deg)',opacity:1,offset:.96},{transform:'scale(.06)',opacity:0}],{duration:D,easing:'ease-in-out',fill:'both'}).finished.catch(()=>{}).then(()=>{h.remove();llega()})}
 $('#agrega').onclick=e=>agrega(sel,e.currentTarget);
-const abre=()=>{nota_();nota.showModal();nota.scrollTop=0};bolsa.onclick=abre;$$('[data-nota]').forEach(b=>b.onclick=abre);nota.querySelector('.c').onclick=()=>nota.close();nota.onclick=e=>{if(e.target===nota&&e.clientX<nota.getBoundingClientRect().left)nota.close()};
-$('#vacia button').onclick=()=>{nota.close();$('#catalogo').scrollIntoView({behavior:calm?'auto':'smooth'})};
-$('#items').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const n=b.dataset.n,q=b.dataset.q;car[n]=Math.min(99,car[n]+ +q);if(car[n]<1)delete car[n];nota_();(document.querySelector(`#items [data-n="${n}"][data-q="${q}"]`)||nota.querySelector('.c')).focus()};
-$('#pagos').onchange=boton;$('#nom').oninput=()=>nota_();
-$('#envia').onclick=()=>{const t=texto(),liga=pago()[1],w=WHATSAPP&&`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`,av=$('#avisa');
-  if(w){const a=document.createElement('a');a.href=w;a.target='_blank';a.rel='noopener';a.click();if(liga){av.textContent='Tu pedido se abrió en WhatsApp. ';const p=document.createElement('a');p.href=liga;p.target='_blank';p.rel='noopener';p.textContent='Pagar '+pesos(piezas()*PRECIO);av.append(p)}return}
-  const ok=()=>{$('#envia').textContent='Nota copiada';av.textContent='Pégala en tu mensaje a Casa Francisco para confirmar el pedido.'};
-  navigator.clipboard.writeText(t).then(ok,()=>{av.style.whiteSpace='pre-line';av.textContent='Copia tu nota:\n'+t})};
+const muestra=b=>{$('#boleta').hidden=!b;$('#tit').textContent=b?'Tu ticket':'Tu nota';if(!b)clearTimeout(espera);nota_()};
+const abre=()=>{$('#error').textContent='';$('#ultimo').hidden=!ticket;muestra(false);if(!nota.open)nota.showModal();nota.scrollTop=0};bolsa.onclick=abre;$$('[data-nota]').forEach(b=>b.onclick=abre);nota.querySelector('.c').onclick=()=>nota.close();nota.onclick=e=>{if(e.target===nota&&e.clientX<nota.getBoundingClientRect().left)nota.close()};
+$('#veraromas').onclick=()=>{nota.close();$('#catalogo').scrollIntoView({behavior:calm?'auto':'smooth'})};
+$('#items').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const n=b.dataset.n,q=b.dataset.q;if(+q>0&&piezas()>=TOPEP){$('#error').textContent=`Máximo ${TOPEP} frascos por pedido.`;return}$('#error').textContent='';car[n]+=+q;if(car[n]<1)delete car[n];nota_();(document.querySelector(`#items [data-n="${n}"][data-q="${q}"]`)||nota.querySelector('.c')).focus()};
+$('#pagos').onchange=boton;for(const c of CAMPOS)$('#'+c).addEventListener('input',()=>{$('#error').textContent='';nota_()});
+$('#llena').onsubmit=async e=>{e.preventDefault();const f=falta();$('#error').textContent=f?.[1]??'';if(f)return $('#'+f[0]).focus();
+  if(pago()==='whatsapp'){location.href=wa(texto());return}
+  const b=$('#envia');b.disabled=true;b.textContent='Creando tu pedido…';
+  try{const r=await api.crear({nombre:v('nom'),telefono:v('tel'),correo:v('correo'),entrega:'domicilio',domicilio:domicilio(),pago:pago(),items:Object.keys(car).map(n=>({n:+n,c:car[n]}))});
+    ticket=r.token;try{localStorage.setItem('francisco-ticket',ticket)}catch(e){}car={};nota_();
+    if(r.url)location.href=r.url;else await boleta_()}
+  catch(e){await carga();$('#error').textContent=e.message}
+  finally{b.disabled=false;boton()}};
+/* ---------- ticket ---------- */
+const ESTADO={pagado:['Pago recibido','Gracias por tu compra. Te escribimos por WhatsApp con los datos de tu envío.'],enviado:['Pedido en camino','Tu pedido ya salió.'],entregado:['Pedido entregado','Gracias por elegir Francisco.'],cancelado:['Pedido cancelado','Si tienes dudas, escríbenos por WhatsApp.'],reembolsado:['Pago reembolsado','Mercado Pago te regresó el dinero de este pedido.']};
+let espera;
+async function boleta_(k=0){
+  clearTimeout(espera);muestra(true);if(!nota.open)nota.showModal();if(!k)nota.scrollTop=0;const B=$('#boleta');let p;
+  try{p=await api.ver(ticket)}catch(e){B.innerHTML=`<p class="est">No pudimos abrir tu ticket</p><p class="sub">${esc(e.message)}</p><button type="button" class="acc" data-h="otra">Reintentar</button>`;return}
+  const mp=p.pago==='mercadopago',pend=p.estado==='pendiente',d=p.deposito,[t,s]=ESTADO[p.estado]??(mp?['Pago pendiente','Si ya pagaste, esto se actualiza solo en cuanto Mercado Pago lo confirme.']:['Pedido apartado','Haz tu transferencia o depósito y mándanos el comprobante.']);
+  const dato=(n,x)=>x?`<p><span><small>${n}</small><br>${esc(x)}</span><button type="button" data-copia="${esc(x)}">Copiar</button></p>`:'';
+  B.innerHTML=`<p class="est">${t}</p><p class="sub">${s}</p>${d?`<div class="dep"><b>Deposita ${pesos(p.total)}</b>${dato('CLABE',d.clabe)}${dato('Tarjeta para depósito',d.tarjeta)}${dato('Concepto',p.folio)}${d.beneficiario||d.banco?`<p><span><small>A nombre de</small><br>${esc([d.beneficiario,d.banco].filter(Boolean).join(', '))}</span></p>`:''}</div>`:''}
+<dl><div><dt>Pedido</dt><dd>${esc(p.folio)}</dd></div><div><dt>Fecha</dt><dd>${new Date(p.creado).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</dd></div><div><dt>Cliente</dt><dd>${esc(p.nombre)}</dd></div><div><dt>Envío a</dt><dd>${esc(p.direccion)}</dd></div><div><dt>Pago</dt><dd>${mp?'Mercado Pago':'Transferencia o depósito'}</dd></div></dl>
+<div class="det">${p.items.map(i=>`<p class="lin"><span>${i.c} × Nº ${i.n}, inspirado en ${esc(i.nombre)}</span><span>${pesos(i.c*i.precio)}</span></p>`).join('')}<p class="lin"><span>Envío</span><span>${p.envio?pesos(p.envio):'Gratis'}</span></p><p class="tot"><span>Total</span><b style="font-weight:200">${pesos(p.total)}</b></p></div>
+${pend&&mp?'<button type="button" class="acc p" data-h="pagar">Pagar ahora</button><p id="errorpago" role="alert"></p>':''}<a class="acc${pend&&!mp?' p':''}" target="_blank" rel="noopener" href="${wa(pend&&!mp?`Hola, soy ${p.nombre}. Te mando el comprobante de mi pedido ${p.folio} por ${pesos(p.total)}.`:`Hola, soy ${p.nombre}. Te escribo por mi pedido ${p.folio}.`)}">${pend&&!mp?'Enviar comprobante por WhatsApp':'Escribir por WhatsApp'}</a>${puedeImprimir?'<button type="button" class="acc" data-h="imprimir">Guardar o imprimir ticket</button>':''}<button type="button" class="acc" data-h="seguir">Seguir viendo aromas</button>`;
+  /* al volver de Mercado Pago la confirmación puede tardar unos segundos */
+  if(pend&&mp&&k<8)espera=setTimeout(()=>nota.open&&!B.hidden&&boleta_(k+1),4000+k*2000)}
+$('#boleta').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.copia){try{await navigator.clipboard.writeText(b.dataset.copia);b.textContent='Copiado'}catch(e){}return}
+  if(b.dataset.h==='otra')return boleta_();if(b.dataset.h==='imprimir')return print();
+  if(b.dataset.h==='seguir'){nota.close();$('#catalogo').scrollIntoView();return}
+  b.disabled=true;try{const r=await api.pagar(ticket);if(r.url)location.href=r.url;else await boleta_()}catch(e){$('#errorpago').textContent=e.message;b.disabled=false}};
+$('#ultimo').onclick=()=>boleta_();nota.addEventListener('close',()=>clearTimeout(espera));
+async function carga(){try{tienda=await api.tienda()}catch(e){console.error(e)}for(const n in car)if(agotado(n))delete car[n];pagos_();lista_();nota_()}
+const vuelve=new URLSearchParams(location.search);
+if(vuelve.get('ticket')){ticket=vuelve.get('ticket');try{localStorage.setItem('francisco-ticket',ticket)}catch(e){}history.replaceState(null,'',location.pathname);boleta_()}
+carga();
 nota_();
 addEventListener('claude:export',e=>e.detail.setRows('#lista',T.map(x=>({Número:x.n,'Inspirado en':x.p,Notas:x.o,Familia:x.f,Sección:NOM[x.s]}))));
 addEventListener('scroll',pinta,{passive:true});addEventListener('resize',pinta);pinta();

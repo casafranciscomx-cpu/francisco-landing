@@ -1,0 +1,7 @@
+{
+  "name": "casa-francisco",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test pruebas/tienda.test.mjs" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}

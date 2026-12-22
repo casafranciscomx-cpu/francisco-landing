@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "francisco-landing",
+  "compatibility_date": "2026-12-01",
+  "pages_build_output_dir": "public",
+  "d1_databases": [{ "binding": "DB", "database_name": "casa-francisco", "database_id": "65136ec0-b2a9-4b95-a868-515e8f2a46a7" }]
+}

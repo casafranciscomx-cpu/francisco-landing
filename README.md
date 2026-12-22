@@ -1,46 +1,30 @@
-# Francisco — Perfume · Landing page
+# Casa Francisco
 
-Página ultra sencilla (HTML + CSS + JS puro, sin frameworks, sin build,
-sin base de datos) pensada para que un QR en la botella lleve aquí.
+Página y tienda de casafrancisco.com.mx. Cloudflare Pages publica sola la rama `main`.
 
-## Archivos
+- `public/`: la página. `index.html` trae el diseño, el catálogo, la nota (carrito) y el ticket. `panel.html` es el panel de pedidos (`/panel`).
+- `public/config.js`: precio, envío, máximo por pedido y WhatsApp. Lo usan la página y el servidor.
+- `public/aromas.js`: aromas que acepta el servidor. Si cambia el catálogo de `index.html`, cambiarlo aquí también.
+- `src/index.js`: pedidos, Mercado Pago (Checkout Pro, API de Orders) y panel. Entra por `functions/api/`.
+- `demo/api.js`: sustituye a `public/api.js` para hacer una muestra sin servidor.
 
-```
-francisco-landing/
-├── index.html     → estructura de la página (normalmente no la tocas)
-├── style.css      → diseño visual (normalmente no la tocas)
-├── config.js      → ⭐ AQUÍ editas tu WhatsApp y tus redes sociales
-├── app.js         → conecta config.js con los botones (no lo tocas)
-├── assets/
-│   └── logo.png    → tu logo oficial
-└── README.md
-```
+## Cloudflare
 
-## Para cambiar tu WhatsApp o tus redes
+La base D1 `casa-francisco` está enlazada como `DB` en `wrangler.jsonc`; las tablas se crean solas.
 
-Abre `config.js`, cambia los valores entre comillas, guarda. Nada más.
-No necesitas tocar ningún otro archivo.
+Secretos (Configuración, Variables y secretos, Producción). Nunca en este repositorio, que es público:
 
-## Ver la página en tu computadora
+| Nombre | Para qué |
+| --- | --- |
+| `MP_ACCESS_TOKEN` | Cobrar con Mercado Pago |
+| `MP_WEBHOOK_SECRET` | Comprobar los avisos de pago |
+| `PANEL_CLAVE` | Entrar a `/panel` (16 caracteres o más) |
+| `DEPOSITO_CLABE`, `DEPOSITO_BANCO`, `DEPOSITO_BENEFICIARIO`, `DEPOSITO_TARJETA` | Opcionales. Con la CLABE aparece el pago por transferencia |
 
-No necesitas instalar nada. Dos opciones:
+Un secreto nuevo se aplica en la siguiente publicación. Sin base o sin claves, el pedido sale por WhatsApp.
 
-1. Doble clic en `index.html` y se abre en tu navegador.
-2. O, si tienes Python instalado, desde esta carpeta:
-   ```
-   python3 -m http.server 8000
-   ```
-   y abres `http://localhost:8000` en tu navegador.
+Aviso de Mercado Pago: evento "Order (Mercado Pago)" a `https://casafrancisco.com.mx/api/mercadopago`.
 
-## Publicar gratis en Cloudflare Pages
+## Probar
 
-Ver instrucciones paso a paso en la conversación con Claude, o en la
-documentación de Cloudflare Pages: https://developers.cloudflare.com/pages/
-
-Resumen rápido:
-1. Sube esta carpeta a un repositorio de GitHub.
-2. En Cloudflare Pages → "Create a project" → conecta el repo.
-3. Build command: (vacío) — Output directory: `/`
-4. Deploy.
-5. Conecta tu dominio propio en Custom domains.
-6. Activa Cloudflare Web Analytics (gratis) en el dashboard del proyecto.
+`npm install` y `npm test` (servidor local con Mercado Pago simulado).
