@@ -139,7 +139,7 @@ footer small{display:block;border-top:1px solid #14171f30;padding-top:20px;font-
 #items img{width:auto;height:78px;grid-row:span 2}#items b{font:300 17px Unbounded,sans-serif;letter-spacing:-.04em}#items small{display:block;font-size:14px;color:var(--soft);line-height:1.35}
 .cu{display:flex;align-items:center;gap:2px;margin-left:-10px}.cu button{all:unset;cursor:pointer;width:44px;height:40px;text-align:center;font:200 18px/40px Unbounded,sans-serif}.cu button:focus-visible{outline:2px solid var(--ink)}
 .tot{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 4px;font:200 30px Unbounded,sans-serif;letter-spacing:-.05em}.tot span{font:400 16px "Hanken Grotesk",sans-serif;letter-spacing:0}
-#papel fieldset{border:0;margin:22px 0 0;padding:0}#papel legend,#papel .lb{font-weight:500;padding:0;margin-bottom:8px;display:block}
+#papel fieldset[hidden]{display:none}#papel fieldset{border:0;margin:22px 0 0;padding:0}#papel legend,#papel .lb{font-weight:500;padding:0;margin-bottom:8px;display:block}
 .pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.pg label{cursor:pointer;position:relative}.pg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
 .pg span{display:grid;place-items:center;text-align:center;min-height:50px;border:1px solid #14171f55;font-size:15px;transition:.2s}.pg :checked+span{background:var(--steel);border-color:var(--steel);color:#fff}.pg :focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
 #envia{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:56px;display:grid;place-items:center;background:var(--steel);color:#fff;margin-top:20px;font-weight:500}#envia:hover{background:#0b0e15}#envia:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
@@ -355,7 +355,7 @@ const CAMPOS=['nom','tel','calle','colonia','cp','ciudad','estado','correo'];
 $('#estado').append(...ESTADOS_MX.map(x=>new Option(x)));
 let car={};try{const g=JSON.parse(localStorage.getItem('francisco-nota')||'{}');for(const k in g.car||{})if(T.some(x=>x.n===k)&&g.car[k]>0)car[k]=Math.min(TOPEP,g.car[k]|0);for(const c of CAMPOS)$('#'+c).value=g[c]||''}catch(e){}
 let ticket=null;try{ticket=localStorage.getItem('francisco-ticket')}catch(e){}
-function pagos_(){const p=[tienda.pagos.mercadopago&&['mercadopago','Tarjeta o Mercado Pago'],tienda.pagos.deposito&&['deposito','Transferencia o depósito'],!tienda.pagos.mercadopago&&!tienda.pagos.deposito&&['whatsapp','Pedido por WhatsApp']].filter(Boolean),el=$('#pagos :checked')?.value,ya=p.some(x=>x[0]===el);
+function pagos_(){const p=[tienda.pagos.mercadopago&&['mercadopago','Tarjeta o Mercado Pago'],tienda.pagos.deposito&&['deposito','Transferencia o depósito'],!tienda.pagos.mercadopago&&!tienda.pagos.deposito&&['whatsapp','Pedido por WhatsApp']].filter(Boolean),el=$('#pagos :checked')?.value;$('#pagos').parentNode.hidden=p.length<2;const ya=p.some(x=>x[0]===el);
   $('#pagos').innerHTML=p.map(([k,t],i)=>`<label><input type="radio" name="pago" id="pago-${k}" value="${k}"${(ya?k===el:!i)?' checked':''}><span>${t}</span></label>`).join('')}
 pagos_();
 $('#fecha').textContent=new Date().toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
@@ -369,8 +369,8 @@ function nota_(nuevo){
   const f=D.gratisDesde-t;$('#falta').textContent=t&&f>0?`Agrega ${f} más y tu envío es gratis.`:'';boton();
   try{localStorage.setItem('francisco-nota',JSON.stringify({car,...Object.fromEntries(CAMPOS.map(c=>[c,$('#'+c).value]))}))}catch(e){}}
 function boton(){const p=pago();$('#cajacorreo').hidden=p!=='mercadopago';
-  $('#envia').textContent=p==='mercadopago'?'Pagar '+pesos(total()):p==='deposito'?'Apartar y ver datos de depósito':'Enviar pedido por WhatsApp';
-  $('#avisa').textContent=p==='mercadopago'?'Pagas en la página segura de Mercado Pago y regresas aquí a tu ticket.':p==='deposito'?'Te damos los datos y nos mandas tu comprobante.':'Ahí mismo te confirmamos y te decimos cómo pagar.'}
+  $('#envia').textContent=p==='mercadopago'?'Pagar '+pesos(total())+' con Mercado Pago':p==='deposito'?'Apartar y ver datos de depósito':'Enviar pedido por WhatsApp';
+  $('#avisa').textContent=p==='mercadopago'?'Pagas con tarjeta o con tu cuenta en la página segura de Mercado Pago y regresas aquí a tu ticket.':p==='deposito'?'Te damos los datos y nos mandas tu comprobante.':'Ahí mismo te confirmamos y te decimos cómo pagar.'}
 const v=c=>$('#'+c).value.trim(),domicilio=()=>Object.fromEntries(['calle','colonia','cp','ciudad','estado'].map(c=>[c,v(c)]));
 function falta(){
   if(v('nom').length<3)return['nom','Escribe tu nombre.'];
