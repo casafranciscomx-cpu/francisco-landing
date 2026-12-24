@@ -40,6 +40,7 @@ const TABLAS = [
   "CREATE TABLE IF NOT EXISTS agotados (numero INTEGER PRIMARY KEY)",
   "CREATE TABLE IF NOT EXISTS ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL)",
   "CREATE TABLE IF NOT EXISTS avisos (destino TEXT PRIMARY KEY)",
+  "CREATE TABLE IF NOT EXISTS intentos (origen TEXT PRIMARY KEY, cuantos INTEGER NOT NULL, desde INTEGER NOT NULL)",
 ];
 // Columnas que llegaron después de crear la tabla.
 const COLUMNAS = ["guia TEXT NOT NULL DEFAULT ''", "enviado TEXT"];
@@ -77,7 +78,7 @@ async function ruta(req, env, url) {
   if (a === "pedidos" && b && c === "pagar" && m === "POST") return json({ url: await linkDePago(await buscar(env, b), env, url.origin) });
   if (a === "mercadopago" && m === "POST") return avisoMercadoPago(req, env, url);
   if (a === "panel") {
-    if (b === "entrar" && m === "POST") return entrar(await cuerpo(req), env);
+    if (b === "entrar" && m === "POST") return entrar(req, env);
     if (b === "salir" && m === "POST") return conSesion(json({ ok: true }), "", 0);
     await exigirClave(req, env);
     if (b === "avisos" && m === "GET") return json({ llave: (await llaveAvisos(env)).publica });
@@ -305,15 +306,40 @@ function conSesion(r, valor, segundos) {
   return r;
 }
 
-async function entrar({ clave }, env) {
+// Límite por conexión, no para todos: quien falle muchas veces se bloquea a sí mismo, no a Paco,
+// y una sesión ya abierta no pasa por aquí. Se cuenta antes de comparar para que no sirva mandar muchos a la vez.
+const MAX_INTENTOS = 8, ESPERA = 15 * 6e4;
+
+function origenDe(req) {
+  const ip = req.headers.get("cf-connecting-ip") ?? "";
+  if (!ip.includes(":")) return ip;
+  // En IPv6 cada casa recibe un bloque /64 completo: se cuenta el bloque.
+  const [izq, der] = ip.split("::"), a = izq.split(":").filter(Boolean), b = (der ?? "").split(":").filter(Boolean);
+  const grupos = der === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b];
+  return grupos.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(":");
+}
+
+async function contarIntento(env, origen) {
+  const ahora = Date.now();
+  await env.DB.prepare("DELETE FROM intentos WHERE desde < ?").bind(ahora - ESPERA).run();
+  const cuantos = await env.DB.prepare(
+    "INSERT INTO intentos (origen, cuantos, desde) VALUES (?, 1, ?) ON CONFLICT (origen) DO UPDATE SET cuantos = cuantos + 1 RETURNING cuantos",
+  ).bind(origen, ahora).first("cuantos");
+  if (cuantos > MAX_INTENTOS) throw new Falla("Demasiados intentos. Espera 15 minutos y vuelve a probar.", 429);
+}
+
+async function entrar(req, env) {
+  const { clave } = await cuerpo(req), origen = origenDe(req);
+  await contarIntento(env, origen);
   if (!claveBuena(env, clave)) throw new Falla("Clave incorrecta", 401);
+  await env.DB.prepare("DELETE FROM intentos WHERE origen = ?").bind(origen).run();
   const vence = Date.now() + DIAS_SESION * 864e5;
   return conSesion(json({ ok: true }), `${vence}.${await firmaSesion(env, vence)}`, DIAS_SESION * 86400);
 }
 
+// La clave solo se acepta en entrar(), donde se cuentan los intentos; lo demás pide la sesión.
 // La sesión se firma con PANEL_CLAVE: cambiar la clave cierra todas las sesiones.
 async function exigirClave(req, env) {
-  if (claveBuena(env, (req.headers.get("authorization") ?? "").replace(/^Bearer /, ""))) return;
   const [, vence, firma] = /(?:^|;\s*)sesion=(\d+)\.([0-9a-f]{64})/.exec(req.headers.get("cookie") ?? "") ?? [];
   if (!vence || !claveBuena(env, env.PANEL_CLAVE) || Number(vence) < Date.now() || !iguales(firma, await firmaSesion(env, vence))) throw new Falla("Inicia sesión para continuar", 401);
 }

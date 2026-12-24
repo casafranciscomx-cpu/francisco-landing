@@ -17,8 +17,9 @@ const pedir = async (ruta, datos, headers = {}) => {
   const r = await fetch(`${base}/api/${ruta}`, datos === undefined ? { headers } : { method: "POST", headers, body: JSON.stringify(datos) });
   return { status: r.status, d: await r.json() };
 };
-const panel = { authorization: `Bearer ${CLAVE}` };
+const panel = {};
 const DOM = { calle: "Calle 1", colonia: "Centro", cp: "06000", ciudad: "Cuauhtémoc", estado: "Ciudad de México" };
+const abrirSesion = async (headers) => (await fetch(`${base}/api/panel/entrar`, { method: "POST", headers, body: JSON.stringify({ clave: CLAVE }) })).headers.get("set-cookie").split(";")[0];
 const pedido = (x) => ({ items: [{ n: 1, c: 2 }], nombre: "Ana Prueba", telefono: "55 1234 5678", entrega: "domicilio", domicilio: DOM, pago: "mercadopago", correo: "ana@example.com", ...x });
 const avisar = (id, secreto = "secreto") => {
   const v1 = createHmac("sha256", secreto).update(`id:${id.toLowerCase()};request-id:r1;ts:1;`).digest("hex");
@@ -42,7 +43,7 @@ before(async () => {
   writeFileSync(join(dir, ".dev.vars"), `MP_ACCESS_TOKEN=x\nMP_WEBHOOK_SECRET=secreto\nPANEL_CLAVE=${CLAVE}\nDEPOSITO_CLABE=012345678901234567\nMP_API=http://127.0.0.1:8798\n`);
   const bin = join(raiz, "node_modules/.bin/wrangler"), env = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
   w = spawn(bin, ["pages", "dev", "--port", "8799", "--ip", "127.0.0.1"], { cwd: dir, env, stdio: "inherit" });
-  for (let i = 0; i < 120; i++) { try { if ((await fetch(`${base}/api/tienda`)).ok) return; } catch {} await new Promise((r) => setTimeout(r, 500)); }
+  for (let i = 0; i < 120; i++) { try { if ((await fetch(`${base}/api/tienda`)).ok) { panel.cookie = await abrirSesion(); return; } } catch {} await new Promise((r) => setTimeout(r, 500)); }
   throw new Error("La tienda no arrancó");
 });
 after(() => { if (process.env.DEJAR) return; w.kill(); mp.close(); });
@@ -139,4 +140,18 @@ test("panel: sesión, envío con guía, ventas y avisos", async () => {
   assert.equal(Buffer.from(llave, "base64url").length, 65);
   assert.equal((await pedir("panel/avisos", undefined, sesion)).d.llave, llave);
   for (const destino of ["http://127.0.0.1:8798/x", "https://push.apple.com.malo.mx/x", "https://malo.mx/push.apple.com/"]) assert.equal((await pedir("panel/avisos", { destino }, sesion)).status, 400);
+});
+
+test("panel: los intentos de clave se limitan por conexión y no dejan fuera al dueño", async () => {
+  const probar = (clave, ip) => pedir("panel/entrar", { clave }, { "cf-connecting-ip": ip });
+  assert.equal((await pedir("panel/pedidos", undefined, { authorization: `Bearer ${CLAVE}` })).status, 401);
+  const r = await Promise.all(Array.from({ length: 20 }, (_, i) => probar(`clave-equivocada-${i}`, "203.0.113.9")));
+  assert.equal(r.filter((x) => x.status === 401).length, 8); assert.equal(r.filter((x) => x.status === 429).length, 12);
+  assert.equal((await probar(CLAVE, "203.0.113.9")).status, 429);
+  assert.equal((await pedir("panel/pedidos", undefined, { ...panel, "cf-connecting-ip": "203.0.113.9" })).status, 200);
+  assert.equal((await probar(CLAVE, "198.51.100.4")).status, 200);
+  for (let i = 0; i < 8; i++) assert.equal((await probar("clave-equivocada", `2001:db8:1:2::${i + 1}`)).status, 401);
+  assert.equal((await probar(CLAVE, "2001:0db8:1:2:ffff::9")).status, 429);
+  assert.equal((await probar(CLAVE, "2001:db8:1:3::1")).status, 200);
+  for (let i = 0; i < 3; i++) { for (let j = 0; j < 5; j++) await probar("mala", "198.51.100.5"); assert.equal((await probar(CLAVE, "198.51.100.5")).status, 200); }
 });
